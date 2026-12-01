@@ -7,6 +7,9 @@ on:
     branches: [ main, develop ]
   workflow_dispatch: # Allow manual triggering
 
+permissions:
+  contents: write
+
 jobs:
   quality-checks:
     name: Quality Assurance
@@ -127,3 +130,49 @@ jobs:
           path: app/build/reports/tests/
           retention-days: 30
 
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Download Debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: debug-apks
+          path: dist
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          TAG="build-${GITHUB_RUN_NUMBER}-${SHORT_SHA}"
+          NAME="Build ${GITHUB_RUN_NUMBER} (${SHORT_SHA})"
+          APK="$(find dist -name '*.apk' | head -n 1)"
+          PREV_TAG="$(git tag --list 'build-*' --sort=-creatordate | head -n 1 || true)"
+          if [ -n "$PREV_TAG" ]; then
+            COMMITS="$(git log --pretty=format:'- %s (%h)' "${PREV_TAG}..HEAD" || true)"
+            CHANGES_TITLE="## Changes since ${PREV_TAG}"
+          else
+            COMMITS="$(git log --pretty=format:'- %s (%h)' -n 20 || true)"
+            CHANGES_TITLE="## Included commits"
+          fi
+          [ -z "$COMMITS" ] && COMMITS="- No new commits detected."
+          {
+            echo "Automated APK build for commit \`${GITHUB_SHA}\` on \`${GITHUB_REF_NAME}\`."
+            echo
+            echo "$CHANGES_TITLE"
+            echo
+            echo "$COMMITS"
+          } > release-notes.md
+          gh release create "$TAG" "$APK" --title "$NAME" --notes-file release-notes.md --target "${GITHUB_SHA}"
