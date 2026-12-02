@@ -19,9 +19,7 @@ data class DownloadRunnerConfig(
     val showSnackbar: (String) -> Unit,
 )
 
-class DownloadRunner(
-    private val config: DownloadRunnerConfig,
-) {
+class DownloadRunner(private val config: DownloadRunnerConfig) {
     companion object {
         private const val MAX_RETRY_ATTEMPTS = 3
         private const val RETRY_DELAY_BASE_MS = 1_500L
@@ -45,10 +43,7 @@ class DownloadRunner(
         config.downloadCheckpoints[file.url] = checkpoint
     }
 
-    private suspend fun runDownloadWithRetries(
-        file: DownloadFile,
-        adapter: FileAdapter?,
-    ) {
+    private suspend fun runDownloadWithRetries(file: DownloadFile, adapter: FileAdapter?) {
         // Immediately reflect active state in UI to avoid lingering "Starting..."
         withContext(Dispatchers.Main) {
             adapter?.setDownloadStatus(file.url, FileAdapter.DownloadStatus.DOWNLOADING)
@@ -83,11 +78,7 @@ class DownloadRunner(
         }
     }
 
-    private suspend fun handleNonFatalError(
-        file: DownloadFile,
-        adapter: FileAdapter?,
-        throwable: Throwable,
-    ) {
+    private suspend fun handleNonFatalError(file: DownloadFile, adapter: FileAdapter?, throwable: Throwable) {
         Logger.w(
             "DownloadRunner",
             "Transient error for ${file.name}: ${throwable.message}",

@@ -41,7 +41,6 @@ class StorageController(private val context: Context) {
         return dirs
     }
 
-    fun getDownloadDir(base: File, subfolder: String?): File {
-        return if (subfolder.isNullOrEmpty()) base else File(base, subfolder)
-    }
+    fun getDownloadDir(base: File, subfolder: String?): File =
+        if (subfolder.isNullOrEmpty()) base else File(base, subfolder)
 }

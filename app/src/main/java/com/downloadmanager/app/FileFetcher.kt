@@ -64,12 +64,23 @@ class FileFetcher(
     }
 
     private fun isValidFileUrl(href: String): Boolean {
-        val path = try { URI(href).path ?: href } catch (_: Exception) { href }
+        val path = try {
+            URI(href).path ?: href
+        } catch (_: Exception) {
+            href
+        }
         val lower = path.lowercase()
-        return lower.endsWith(".mp4") || lower.endsWith(".mkv") || lower.endsWith(".avi") ||
-            lower.endsWith(".mov") || lower.endsWith(".mp3") || lower.endsWith(".wav") ||
-            lower.endsWith(".flac") || lower.endsWith(".aac") || lower.endsWith(".pdf") ||
-            lower.endsWith(".zip") || lower.endsWith(".rar")
+        return lower.endsWith(".mp4") ||
+            lower.endsWith(".mkv") ||
+            lower.endsWith(".avi") ||
+            lower.endsWith(".mov") ||
+            lower.endsWith(".mp3") ||
+            lower.endsWith(".wav") ||
+            lower.endsWith(".flac") ||
+            lower.endsWith(".aac") ||
+            lower.endsWith(".pdf") ||
+            lower.endsWith(".zip") ||
+            lower.endsWith(".rar")
     }
 
     private fun absoluteUrl(baseUrl: String, element: Element): String {
@@ -87,12 +98,10 @@ class FileFetcher(
         return result
     }
 
-    private fun resolveUrlSafe(base: String, href: String): String {
-        return try {
-            URI(base).resolve(href).toString()
-        } catch (_: Exception) {
-            if (href.startsWith("http")) href else base + href
-        }
+    private fun resolveUrlSafe(base: String, href: String): String = try {
+        URI(base).resolve(href).toString()
+    } catch (_: Exception) {
+        if (href.startsWith("http")) href else base + href
     }
 
     private fun extractBestFileName(element: Element, fullUrl: String): String {
@@ -115,32 +124,24 @@ class FileFetcher(
         }
     }
 
-    private fun isLinkTextValid(linkText: String): Boolean {
-        return linkText.isNotBlank() &&
-            linkText.contains('.') &&
-            linkText.length > MIN_FILENAME_LENGTH &&
-            !linkText.matches(Regex("^\\d+\\s*\\[.*\\]$"))
-    }
+    private fun isLinkTextValid(linkText: String): Boolean = linkText.isNotBlank() &&
+        linkText.contains('.') &&
+        linkText.length > MIN_FILENAME_LENGTH &&
+        !linkText.matches(Regex("^\\d+\\s*\\[.*\\]$"))
 
-    private fun isUrlFileNameValid(urlFileName: String): Boolean {
-        return urlFileName.isNotBlank() &&
-            !urlFileName.matches(Regex("^\\d+\\s*\\[.*\\]$")) &&
-            urlFileName.length > MIN_SHORT_FILENAME_LENGTH
-    }
+    private fun isUrlFileNameValid(urlFileName: String): Boolean = urlFileName.isNotBlank() &&
+        !urlFileName.matches(Regex("^\\d+\\s*\\[.*\\]$")) &&
+        urlFileName.length > MIN_SHORT_FILENAME_LENGTH
 
-    private fun cleanFileName(name: String): String {
-        return name
-            .replace(Regex("\\s+"), " ") // Replace multiple spaces with single space
-            .replace(Regex("[<>:\"|?*]"), "_") // Replace invalid filename characters
-            .trim()
-    }
+    private fun cleanFileName(name: String): String = name
+        .replace(Regex("\\s+"), " ") // Replace multiple spaces with single space
+        .replace(Regex("[<>:\"|?*]"), "_") // Replace invalid filename characters
+        .trim()
 
-    private fun decodeFileName(name: String): String {
-        return try {
-            URLDecoder.decode(name, StandardCharsets.UTF_8.name())
-        } catch (_: Exception) {
-            name
-        }
+    private fun decodeFileName(name: String): String = try {
+        URLDecoder.decode(name, StandardCharsets.UTF_8.name())
+    } catch (_: Exception) {
+        name
     }
 
     private fun fetchDocument(url: String): org.jsoup.nodes.Document {

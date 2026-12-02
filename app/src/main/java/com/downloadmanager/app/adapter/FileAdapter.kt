@@ -186,13 +186,9 @@ class FileAdapter(
         private const val UPDATE_THROTTLE_MS = 100L
         const val PROGRESS_ERROR_VALUE = -1
 
-        override fun areItemsTheSame(oldItem: DownloadFile, newItem: DownloadFile): Boolean {
-            return oldItem.url == newItem.url
-        }
+        override fun areItemsTheSame(oldItem: DownloadFile, newItem: DownloadFile): Boolean = oldItem.url == newItem.url
 
-        override fun areContentsTheSame(oldItem: DownloadFile, newItem: DownloadFile): Boolean {
-            return oldItem == newItem
-        }
+        override fun areContentsTheSame(oldItem: DownloadFile, newItem: DownloadFile): Boolean = oldItem == newItem
     }
     private val downloadProgress = mutableMapOf<String, Int>()
     private val lastProgressUpdate = mutableMapOf<String, Long>()
@@ -210,9 +206,10 @@ class FileAdapter(
     }
     private val downloadStatus = mutableMapOf<String, DownloadStatus>()
 
-    class FileViewHolder(itemView: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(
-        itemView
-    ) {
+    class FileViewHolder(itemView: View) :
+        androidx.recyclerview.widget.RecyclerView.ViewHolder(
+            itemView
+        ) {
         val checkBox: CheckBox = itemView.findViewById(R.id.checkBoxFile)
         val textViewName: TextView = itemView.findViewById(R.id.textViewFileName)
         val textViewUrl: TextView = itemView.findViewById(R.id.textViewFileUrl)
@@ -229,9 +226,7 @@ class FileAdapter(
         this.recyclerView = recyclerView
     }
 
-    override fun onDetachedFromRecyclerView(
-        recyclerView: androidx.recyclerview.widget.RecyclerView,
-    ) {
+    override fun onDetachedFromRecyclerView(recyclerView: androidx.recyclerview.widget.RecyclerView) {
         super.onDetachedFromRecyclerView(recyclerView)
         this.recyclerView = null
     }

@@ -18,24 +18,22 @@ class Streamer(
         private const val HASHCODE_LENGTH = 4
     }
 
-    private fun getMimeTypeForUrl(url: String): String {
-        return when (url.substringAfterLast(".", "").lowercase()) {
-            "mp4" -> "video/mp4"
-            "avi" -> "video/x-msvideo"
-            "mkv" -> "video/x-matroska"
-            "mov" -> "video/quicktime"
-            "wmv" -> "video/x-ms-wmv"
-            "flv" -> "video/x-flv"
-            "webm" -> "video/webm"
-            "m4v" -> "video/x-m4v"
-            "mp3" -> "audio/mpeg"
-            "wav" -> "audio/wav"
-            "flac" -> "audio/flac"
-            "aac" -> "audio/aac"
-            "ogg" -> "audio/ogg"
-            "m4a" -> "audio/mp4"
-            else -> "video/mp4" // Default to video
-        }
+    private fun getMimeTypeForUrl(url: String): String = when (url.substringAfterLast(".", "").lowercase()) {
+        "mp4" -> "video/mp4"
+        "avi" -> "video/x-msvideo"
+        "mkv" -> "video/x-matroska"
+        "mov" -> "video/quicktime"
+        "wmv" -> "video/x-ms-wmv"
+        "flv" -> "video/x-flv"
+        "webm" -> "video/webm"
+        "m4v" -> "video/x-m4v"
+        "mp3" -> "audio/mpeg"
+        "wav" -> "audio/wav"
+        "flac" -> "audio/flac"
+        "aac" -> "audio/aac"
+        "ogg" -> "audio/ogg"
+        "m4a" -> "audio/mp4"
+        else -> "video/mp4" // Default to video
     }
     fun streamFile(file: DownloadFile) {
         if (!isStorageAvailable()) {
@@ -56,11 +54,7 @@ class Streamer(
         return dir?.exists() == true && dir.canWrite()
     }
 
-    private fun streamLocalOrNetwork(
-        intent: Intent,
-        file: DownloadFile,
-        mimeType: String,
-    ) {
+    private fun streamLocalOrNetwork(intent: Intent, file: DownloadFile, mimeType: String) {
         val localPath = file.getLocalPath()
         val localFile = if (localPath != null) File(localPath) else null
 
@@ -137,12 +131,7 @@ class Streamer(
         }
     }
 
-    private fun streamFromSdCard(
-        intent: Intent,
-        file: DownloadFile,
-        localFile: File,
-        mimeType: String,
-    ) {
+    private fun streamFromSdCard(intent: Intent, file: DownloadFile, localFile: File, mimeType: String) {
         val contentUri = getSdCardContentUri(localFile)
         if (contentUri == null) {
             streamFromInternal(intent, file, localFile, mimeType)
@@ -155,12 +144,7 @@ class Streamer(
     }
 
     @Suppress("LongMethod", "NestedBlockDepth")
-    private fun streamFromInternal(
-        intent: Intent,
-        file: DownloadFile,
-        localFile: File,
-        mimeType: String,
-    ) {
+    private fun streamFromInternal(intent: Intent, file: DownloadFile, localFile: File, mimeType: String) {
         try {
             val parentDir = localFile.parentFile ?: activity.cacheDir
             if (!parentDir.exists()) parentDir.mkdirs()
@@ -338,7 +322,9 @@ class Streamer(
         val last = url.substringAfterLast('/')
         val decoded = try {
             java.net.URLDecoder.decode(last, "UTF-8")
-        } catch (_: Exception) { last }
+        } catch (_: Exception) {
+            last
+        }
 
         // Try to extract a better name from the URL path
         val pathSegments = url.split('/').filter { it.isNotBlank() }

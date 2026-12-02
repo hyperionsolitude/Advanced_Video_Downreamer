@@ -73,9 +73,8 @@ object MemoryManager {
     /**
      * Check if memory cache should be cleared
      */
-    fun shouldClearCache(context: Context): Boolean {
-        return isLowMemory(context) || getMemoryUsagePercentage(context) > PERCENT_80
-    }
+    fun shouldClearCache(context: Context): Boolean =
+        isLowMemory(context) || getMemoryUsagePercentage(context) > PERCENT_80
 
     /**
      * Get recommended buffer size based on available memory

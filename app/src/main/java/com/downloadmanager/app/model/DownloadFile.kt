@@ -27,9 +27,7 @@ data class DownloadFile(
         parcel.writeString(subfolder)
     }
 
-    override fun describeContents(): Int {
-        return 0
-    }
+    override fun describeContents(): Int = 0
 
     /**
      * Check if this file is downloaded locally
@@ -101,9 +99,7 @@ data class DownloadFile(
     /**
      * Get the expected total size of the file
      */
-    fun getExpectedSize(): Long? {
-        return parseFileSizeToBytes()
-    }
+    fun getExpectedSize(): Long? = parseFileSizeToBytes()
 
     companion object CREATOR : Parcelable.Creator<DownloadFile> {
         private const val BYTES_IN_KILOBYTE = 1024.0
@@ -113,11 +109,7 @@ data class DownloadFile(
         fun setDownloadDirectory(dir: File) {
             downloadDir = dir
         }
-        override fun createFromParcel(parcel: Parcel): DownloadFile {
-            return DownloadFile(parcel)
-        }
-        override fun newArray(size: Int): Array<DownloadFile?> {
-            return arrayOfNulls(size)
-        }
+        override fun createFromParcel(parcel: Parcel): DownloadFile = DownloadFile(parcel)
+        override fun newArray(size: Int): Array<DownloadFile?> = arrayOfNulls(size)
     }
 }

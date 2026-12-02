@@ -1,21 +1,7 @@
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-        maven { url 'https://plugins.gradle.org/m2/' }
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.5.2'
-        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24'
-        // Code quality plugins
-        classpath 'org.jlleitschuh.gradle:ktlint-gradle:11.6.1'
-        classpath 'io.gitlab.arturbosch.detekt:detekt-gradle-plugin:1.23.6'
-    }
+plugins {
+    id 'com.android.application' version '9.5.3' apply false
+    id 'org.jetbrains.kotlin.android' version '2.3.21' apply false
+    id 'org.jetbrains.kotlin.kapt' version '2.3.21' apply false
+    id 'org.jlleitschuh.gradle.ktlint' version '14.2.0' apply false
+    id 'dev.detekt' version '2.0.0-alpha.7' apply false
 }
-
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-} 

@@ -347,18 +347,8 @@ class MainActivity : AppCompatActivity() {
         // Setup filter
         editTextFilter.addTextChangedListener(
             object : android.text.TextWatcher {
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int,
-                ) { /* no-op */ }
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int,
-                ) { /* no-op */ }
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) { /* no-op */ }
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { /* no-op */ }
                 override fun afterTextChanged(s: android.text.Editable?) {
                     filterFiles(s.toString())
                 }
@@ -446,17 +436,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun determineFilesForUrl(url: String): List<DownloadFile> {
-        return when {
-            url.endsWith("/") || isDirectoryUrl(url) -> {
-                fileFetcher.fetchFromDirectory(url)
-            }
-            isDirectFileUrl(url) -> {
-                listOf(createDownloadFileFromUrl(url))
-            }
-            else -> {
-                fileFetcher.fetchFromHtml(url)
-            }
+    private fun determineFilesForUrl(url: String): List<DownloadFile> = when {
+        url.endsWith("/") || isDirectoryUrl(url) -> {
+            fileFetcher.fetchFromDirectory(url)
+        }
+        isDirectFileUrl(url) -> {
+            listOf(createDownloadFileFromUrl(url))
+        }
+        else -> {
+            fileFetcher.fetchFromHtml(url)
         }
     }
 
@@ -527,75 +515,65 @@ class MainActivity : AppCompatActivity() {
         return fileExtensions.any { url.lowercase().contains(it) }
     }
 
-    private fun isDirectFileUrl(url: String): Boolean {
-        return isValidFileUrl(url) && !url.endsWith("/")
-    }
+    private fun isDirectFileUrl(url: String): Boolean = isValidFileUrl(url) && !url.endsWith("/")
 
-    private fun isDirectoryUrl(url: String): Boolean {
-        return url.endsWith("/") || !url.contains(".")
-    }
+    private fun isDirectoryUrl(url: String): Boolean = url.endsWith("/") || !url.contains(".")
 
-    private fun getFileType(url: String): String {
-        return fileTypeCache.get(url) ?: run {
-            val extension = url.substringAfterLast(".").lowercase()
-            val fileType = when (extension) {
-                "mp3", "wav", "flac", "aac", "ogg", "m4a" -> "audio"
-                "mp4", "mkv", "avi", "mov", "wmv", "flv", "webm" -> "video"
-                "pdf" -> "document"
-                "zip", "rar", "7z" -> "archive"
-                else -> "file"
-            }
-            fileTypeCache.put(url, fileType)
-            fileType
+    private fun getFileType(url: String): String = fileTypeCache.get(url) ?: run {
+        val extension = url.substringAfterLast(".").lowercase()
+        val fileType = when (extension) {
+            "mp3", "wav", "flac", "aac", "ogg", "m4a" -> "audio"
+            "mp4", "mkv", "avi", "mov", "wmv", "flv", "webm" -> "video"
+            "pdf" -> "document"
+            "zip", "rar", "7z" -> "archive"
+            else -> "file"
         }
+        fileTypeCache.put(url, fileType)
+        fileType
     }
 
-    private fun getFileSize(url: String): String {
-        return fileSizeCache.get(url) ?: run {
-            val fileSize = try {
-                val connection = URL(url).openConnection()
-                connection.connectTimeout = CONNECT_TIMEOUT_SHORT_MS // Reduced timeout
-                connection.readTimeout = READ_TIMEOUT_SHORT_MS
-                connection.setRequestProperty(
-                    "User-Agent",
-                    USER_AGENT
-                )
-                val contentLength = connection.contentLength
-                if (contentLength > 0) {
-                    formatFileSize(contentLength.toLong())
-                } else {
-                    "Unknown size"
-                }
-            } catch (e: java.io.IOException) {
-                Logger.w("MainActivity", "IO error getting file size for $url: ${e.message}")
-                "Unknown size"
-            } catch (e: SecurityException) {
-                Logger.w("MainActivity", "Security error getting file size for $url: ${e.message}")
+    private fun getFileSize(url: String): String = fileSizeCache.get(url) ?: run {
+        val fileSize = try {
+            val connection = URL(url).openConnection()
+            connection.connectTimeout = CONNECT_TIMEOUT_SHORT_MS // Reduced timeout
+            connection.readTimeout = READ_TIMEOUT_SHORT_MS
+            connection.setRequestProperty(
+                "User-Agent",
+                USER_AGENT
+            )
+            val contentLength = connection.contentLength
+            if (contentLength > 0) {
+                formatFileSize(contentLength.toLong())
+            } else {
                 "Unknown size"
             }
-            fileSizeCache.put(url, fileSize)
-            fileSize
+        } catch (e: java.io.IOException) {
+            Logger.w("MainActivity", "IO error getting file size for $url: ${e.message}")
+            "Unknown size"
+        } catch (e: SecurityException) {
+            Logger.w("MainActivity", "Security error getting file size for $url: ${e.message}")
+            "Unknown size"
         }
+        fileSizeCache.put(url, fileSize)
+        fileSize
     }
 
-    private fun formatFileSize(size: Long): String {
-        return when {
-            size < BYTES_IN_KILOBYTE -> "$size B"
-            size < BYTES_IN_MEGABYTE ->
-                String.format(Locale.US, "%.1f KB", size / BYTES_IN_KILOBYTE.toDouble())
-            size < BYTES_IN_GIGABYTE ->
-                String.format(
-                    Locale.US,
-                    "%.1f MB",
-                    size / BYTES_IN_MEGABYTE.toDouble()
-                )
-            else ->
-                String.format(
-                    Locale.US,
-                    "%.2f GB",
-                    size / BYTES_IN_GIGABYTE.toDouble()
-                )
-        }
+    private fun formatFileSize(size: Long): String = when {
+        size < BYTES_IN_KILOBYTE -> "$size B"
+        size < BYTES_IN_MEGABYTE ->
+            String.format(Locale.US, "%.1f KB", size / BYTES_IN_KILOBYTE.toDouble())
+        size < BYTES_IN_GIGABYTE ->
+            String.format(
+                Locale.US,
+                "%.1f MB",
+                size / BYTES_IN_MEGABYTE.toDouble()
+            )
+        else ->
+            String.format(
+                Locale.US,
+                "%.2f GB",
+                size / BYTES_IN_GIGABYTE.toDouble()
+            )
     }
 
     private val selectionController by lazy { SelectionController(this) }
@@ -603,11 +581,17 @@ class MainActivity : AppCompatActivity() {
         selectionController.handleFileSelection(file, isSelected)
     }
 
-    private fun selectAllFiles() { selectionController.selectAllFiles() }
+    private fun selectAllFiles() {
+        selectionController.selectAllFiles()
+    }
 
-    private fun deselectAllFiles() { selectionController.deselectAllFiles() }
+    private fun deselectAllFiles() {
+        selectionController.deselectAllFiles()
+    }
 
-    private fun invertSelection() { selectionController.invertSelection() }
+    private fun invertSelection() {
+        selectionController.invertSelection()
+    }
 
     private fun filterFiles(query: String) {
         if (query.isEmpty()) {
@@ -624,9 +608,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    internal fun updateActionButtons() { selectionController.updateActionButtons() }
+    internal fun updateActionButtons() {
+        selectionController.updateActionButtons()
+    }
 
-    internal fun updateSelectedSizeInfo() { selectionController.updateSelectedSizeInfo() }
+    internal fun updateSelectedSizeInfo() {
+        selectionController.updateSelectedSizeInfo()
+    }
 
     // moved to SelectionController
 
@@ -653,11 +641,9 @@ class MainActivity : AppCompatActivity() {
         return hasStorage && hasNetwork
     }
 
-    private fun filesPendingDownload(): List<DownloadFile> {
-        return viewModel.currentFiles.value?.filter {
-            viewModel.selectedFiles.value?.contains(it.url) == true && !it.isCompletelyDownloaded()
-        } ?: emptyList()
-    }
+    private fun filesPendingDownload(): List<DownloadFile> = viewModel.currentFiles.value?.filter {
+        viewModel.selectedFiles.value?.contains(it.url) == true && !it.isCompletelyDownloaded()
+    } ?: emptyList()
 
     private fun launchDownload(file: DownloadFile) {
         val adapter = recyclerViewFiles.adapter as? FileAdapter
@@ -731,7 +717,9 @@ class MainActivity : AppCompatActivity() {
 
     @Suppress("LongMethod")
     private val playbackController by lazy { PlaybackController(this) }
-    internal fun streamSelectedFiles() { playbackController.streamSelectedFiles() }
+    internal fun streamSelectedFiles() {
+        playbackController.streamSelectedFiles()
+    }
 
     private fun streamFileWithPriority(file: DownloadFile) {
         playbackController.streamFileWithPriority(file)
@@ -758,13 +746,9 @@ class MainActivity : AppCompatActivity() {
         updateStorageInfo()
     }
 
-    private fun getDefaultStorageDir(): File {
-        return storageController.getDefaultStorageDir()
-    }
+    private fun getDefaultStorageDir(): File = storageController.getDefaultStorageDir()
 
-    private fun getAvailableStorageDirs(): List<Pair<String, File>> {
-        return storageController.getAvailableStorageDirs()
-    }
+    private fun getAvailableStorageDirs(): List<Pair<String, File>> = storageController.getAvailableStorageDirs()
 
     private fun getDownloadDir(subfolder: String? = null): File {
         val baseDir = viewModel.currentStorageDir.value ?: getDefaultStorageDir()

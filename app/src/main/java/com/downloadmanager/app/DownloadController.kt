@@ -2,20 +2,14 @@ package com.downloadmanager.app
 
 import java.net.URLConnection
 
-class DownloadController(
-    private val bufferSizeProvider: () -> Int,
-) {
+class DownloadController(private val bufferSizeProvider: () -> Int) {
     private companion object {
         const val BUFFER_SIZE = 8192
         const val PROGRESS_THROTTLE_MS = 150L
         const val PERCENT_100 = 100
         const val ONE_MB: Long = 1024 * 1024
     }
-    fun performDownload(
-        connection: URLConnection,
-        outputFile: java.io.File,
-        onProgress: (Int) -> Unit,
-    ) {
+    fun performDownload(connection: URLConnection, outputFile: java.io.File, onProgress: (Int) -> Unit) {
         performDownload(connection, outputFile, onProgress, 0L)
     }
 

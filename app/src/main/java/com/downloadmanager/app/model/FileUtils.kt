@@ -30,12 +30,7 @@ object FileUtils {
     }
 
     @Suppress("ReturnCount")
-    fun isFileComplete(
-        baseDir: File?,
-        fileName: String,
-        subfolder: String?,
-        expectedSize: Long? = null,
-    ): Boolean {
+    fun isFileComplete(baseDir: File?, fileName: String, subfolder: String?, expectedSize: Long? = null): Boolean {
         val file = getLocalFile(baseDir, fileName, subfolder)
         val existsAndNotEmpty = file.exists() && file.length() != ZERO_LONG
         if (!existsAndNotEmpty) return false
@@ -66,9 +61,7 @@ object FileUtils {
         }
     }
 
-    fun ensureDirExists(dir: File): Boolean {
-        return if (!dir.exists()) dir.mkdirs() else dir.isDirectory
-    }
+    fun ensureDirExists(dir: File): Boolean = if (!dir.exists()) dir.mkdirs() else dir.isDirectory
 
     fun sanitizeFileName(name: String): String {
         // Replace characters that are problematic on common filesystems
@@ -104,11 +97,7 @@ object FileUtils {
     /**
      * Get the current size of a partially downloaded file
      */
-    fun getPartialFileSize(
-        baseDir: File?,
-        fileName: String,
-        subfolder: String?,
-    ): Long {
+    fun getPartialFileSize(baseDir: File?, fileName: String, subfolder: String?): Long {
         val file = getLocalFile(baseDir, fileName, subfolder)
         return if (file.exists()) file.length() else 0L
     }

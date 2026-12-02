@@ -3,9 +3,7 @@ package com.downloadmanager.app
 import com.downloadmanager.app.model.DownloadFile
 import java.util.Locale
 
-class SelectionController(
-    private val main: MainActivity,
-) {
+class SelectionController(private val main: MainActivity) {
     private companion object {
         private const val BYTES_IN_KILOBYTE = 1024L
         private const val BYTES_IN_MEGABYTE = 1024L * 1024L
@@ -109,23 +107,21 @@ class SelectionController(
         }
     }
 
-    private fun formatFileSize(size: Long): String {
-        return when {
-            size < BYTES_IN_KILOBYTE -> "$size B"
-            size < BYTES_IN_MEGABYTE ->
-                String.format(Locale.US, "%.1f KB", size / BYTES_IN_KILOBYTE.toDouble())
-            size < BYTES_IN_GIGABYTE ->
-                String.format(
-                    Locale.US,
-                    "%.1f MB",
-                    size / BYTES_IN_MEGABYTE.toDouble()
-                )
-            else ->
-                String.format(
-                    Locale.US,
-                    "%.2f GB",
-                    size / BYTES_IN_GIGABYTE.toDouble()
-                )
-        }
+    private fun formatFileSize(size: Long): String = when {
+        size < BYTES_IN_KILOBYTE -> "$size B"
+        size < BYTES_IN_MEGABYTE ->
+            String.format(Locale.US, "%.1f KB", size / BYTES_IN_KILOBYTE.toDouble())
+        size < BYTES_IN_GIGABYTE ->
+            String.format(
+                Locale.US,
+                "%.1f MB",
+                size / BYTES_IN_MEGABYTE.toDouble()
+            )
+        else ->
+            String.format(
+                Locale.US,
+                "%.2f GB",
+                size / BYTES_IN_GIGABYTE.toDouble()
+            )
     }
 }

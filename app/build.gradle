@@ -1,21 +1,27 @@
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
-apply plugin: 'org.jlleitschuh.gradle.ktlint'
-apply plugin: 'io.gitlab.arturbosch.detekt'
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.kapt'
+    id 'org.jlleitschuh.gradle.ktlint'
+    id 'dev.detekt'
+}
 
 android {
     namespace 'com.downloadmanager.app'
-    compileSdkVersion 34
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId "com.downloadmanager.app"
-        minSdkVersion 21
-        targetSdkVersion 34
+        minSdk 23
+        targetSdk 37
         versionCode 1
         versionName "1.0"
     }
-    
+
     splits {
         abi {
             enable true
@@ -40,55 +46,60 @@ android {
     buildFeatures {
         dataBinding true
     }
-    
+
     lint {
         abortOnError false
         checkReleaseBuilds false
     }
-    
-    // Resource optimization
-    // aaptOptions removed in AGP 8; no-op
-    
-    packagingOptions {
+
+    packaging {
         resources {
             excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE', 'META-INF/LICENSE.txt', 'META-INF/license.txt', 'META-INF/NOTICE', 'META-INF/NOTICE.txt', 'META-INF/notice.txt', 'META-INF/ASL2.0']
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = '17'
+    }
+}
+
+ktlint {
+    android.set(true)
+    ignoreFailures.set(false)
+    filter {
+        exclude("**/build/**")
+    }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    allRules = false
+    config.setFrom("$rootDir/detekt.yml")
+}
+
+tasks.withType(dev.detekt.gradle.Detekt).configureEach {
+    jvmTarget.set("17")
+    reports {
+        html.required.set(true)
+        checkstyle.required.set(true)
+        sarif.required.set(true)
+        markdown.required.set(true)
     }
 }
 
 dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
-    implementation 'androidx.core:core-ktx:1.12.0'
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'org.jsoup:jsoup:1.15.4'
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
-    implementation 'androidx.activity:activity-ktx:1.8.2'
-    // Fix R8 warnings: javax.annotation classes used by jsoup
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.1'
+    implementation 'androidx.activity:activity-ktx:1.10.1'
     implementation 'com.google.code.findbugs:jsr305:3.0.2'
-    detektPlugins "io.gitlab.arturbosch.detekt:detekt-formatting:1.23.6"
-} 
-
-// ktlint configuration
-ktlint {
-    android = true
-    ignoreFailures = false
-}
-
-// detekt configuration
-detekt {
-    toolVersion = "1.23.6"
-    config = files("${rootProject.projectDir}/detekt.yml")
-    buildUponDefaultConfig = true
-    allRules = false
-    autoCorrect = true
-    ignoreFailures = false
 }

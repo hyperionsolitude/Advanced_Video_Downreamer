@@ -81,9 +81,8 @@ class DownloadFileHandler(
         }
     }
 
-    private fun calculateTotalSize(contentLength: Int, startByte: Long): Long {
-        return if (contentLength > 0) contentLength + startByte else -1L
-    }
+    private fun calculateTotalSize(contentLength: Int, startByte: Long): Long =
+        if (contentLength > 0) contentLength + startByte else -1L
 
     private suspend fun performDownload(
         connection: URLConnection,

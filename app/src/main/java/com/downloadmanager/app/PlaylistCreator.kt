@@ -7,10 +7,7 @@ import androidx.core.content.FileProvider
 import com.downloadmanager.app.model.DownloadFile
 import java.io.File
 
-class PlaylistCreator(
-    private val context: Context,
-    private val sdCardUri: Uri?,
-) {
+class PlaylistCreator(private val context: Context, private val sdCardUri: Uri?) {
     companion object {
         private const val MIN_FILENAME_LENGTH = 3
         private const val HASHCODE_LENGTH = 4
@@ -86,7 +83,9 @@ class PlaylistCreator(
         val last = url.substringAfterLast('/')
         val decoded = try {
             java.net.URLDecoder.decode(last, "UTF-8")
-        } catch (_: Exception) { last }
+        } catch (_: Exception) {
+            last
+        }
 
         // Try to extract a better name from the URL path
         val pathSegments = url.split('/').filter { it.isNotBlank() }

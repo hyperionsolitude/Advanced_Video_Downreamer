@@ -30,80 +30,72 @@ object ErrorHandler {
     /**
      * Get user-friendly error message based on exception
      */
-    fun getUserFriendlyMessage(throwable: Throwable, context: Context): String {
-        return when (throwable) {
-            is ConnectException ->
-                context.getString(R.string.error_network_connection)
-            is SocketTimeoutException ->
-                context.getString(R.string.error_network_timeout)
-            is UnknownHostException ->
-                context.getString(R.string.error_network_host)
-            is SecurityException ->
-                context.getString(R.string.error_permission_denied)
-            is java.io.FileNotFoundException ->
-                context.getString(R.string.error_file_not_found)
-            is java.io.IOException ->
-                context.getString(R.string.error_io_exception)
-            else ->
-                context.getString(
-                    R.string.error_unknown,
-                    throwable.message ?: "Unknown error"
-                )
-        }
+    fun getUserFriendlyMessage(throwable: Throwable, context: Context): String = when (throwable) {
+        is ConnectException ->
+            context.getString(R.string.error_network_connection)
+        is SocketTimeoutException ->
+            context.getString(R.string.error_network_timeout)
+        is UnknownHostException ->
+            context.getString(R.string.error_network_host)
+        is SecurityException ->
+            context.getString(R.string.error_permission_denied)
+        is java.io.FileNotFoundException ->
+            context.getString(R.string.error_file_not_found)
+        is java.io.IOException ->
+            context.getString(R.string.error_io_exception)
+        else ->
+            context.getString(
+                R.string.error_unknown,
+                throwable.message ?: "Unknown error"
+            )
     }
 
     /**
      * Get error category for logging and analytics
      */
-    fun getErrorCategory(throwable: Throwable): ErrorCategory {
-        return when (throwable) {
-            is ConnectException,
-            is SocketTimeoutException,
-            is UnknownHostException,
-            ->
-                ErrorCategory.NETWORK
-            is SecurityException -> ErrorCategory.PERMISSION
-            is java.io.FileNotFoundException,
-            is java.io.IOException,
-            ->
-                ErrorCategory.FILE_SYSTEM
-            else -> ErrorCategory.UNKNOWN
-        }
+    fun getErrorCategory(throwable: Throwable): ErrorCategory = when (throwable) {
+        is ConnectException,
+        is SocketTimeoutException,
+        is UnknownHostException,
+        ->
+            ErrorCategory.NETWORK
+        is SecurityException -> ErrorCategory.PERMISSION
+        is java.io.FileNotFoundException,
+        is java.io.IOException,
+        ->
+            ErrorCategory.FILE_SYSTEM
+        else -> ErrorCategory.UNKNOWN
     }
 
     /**
      * Check if error is recoverable
      */
-    fun isRecoverableError(throwable: Throwable): Boolean {
-        return when (throwable) {
-            is ConnectException,
-            is SocketTimeoutException,
-            is UnknownHostException,
-            ->
-                true
-            is SecurityException -> false
-            is java.io.FileNotFoundException -> false
-            is java.io.IOException -> true
-            else -> false
-        }
+    fun isRecoverableError(throwable: Throwable): Boolean = when (throwable) {
+        is ConnectException,
+        is SocketTimeoutException,
+        is UnknownHostException,
+        ->
+            true
+        is SecurityException -> false
+        is java.io.FileNotFoundException -> false
+        is java.io.IOException -> true
+        else -> false
     }
 
     /**
      * Get suggested action for error
      */
-    fun getSuggestedAction(throwable: Throwable, context: Context): String {
-        return when (throwable) {
-            is ConnectException, is SocketTimeoutException, is UnknownHostException ->
-                context.getString(R.string.suggestion_check_network)
-            is SecurityException ->
-                context.getString(R.string.suggestion_check_permissions)
-            is java.io.FileNotFoundException ->
-                context.getString(R.string.suggestion_check_storage)
-            is java.io.IOException ->
-                context.getString(R.string.suggestion_retry)
-            else ->
-                context.getString(R.string.suggestion_contact_support)
-        }
+    fun getSuggestedAction(throwable: Throwable, context: Context): String = when (throwable) {
+        is ConnectException, is SocketTimeoutException, is UnknownHostException ->
+            context.getString(R.string.suggestion_check_network)
+        is SecurityException ->
+            context.getString(R.string.suggestion_check_permissions)
+        is java.io.FileNotFoundException ->
+            context.getString(R.string.suggestion_check_storage)
+        is java.io.IOException ->
+            context.getString(R.string.suggestion_retry)
+        else ->
+            context.getString(R.string.suggestion_contact_support)
     }
 
     /**
@@ -127,37 +119,31 @@ object ErrorHandler {
     /**
      * Check storage availability
      */
-    fun isStorageAvailable(path: String): Boolean {
-        return try {
-            val file = File(path)
-            file.exists() && file.canWrite()
-        } catch (_: SecurityException) {
-            false
-        } catch (_: IllegalArgumentException) {
-            false
-        }
+    fun isStorageAvailable(path: String): Boolean = try {
+        val file = File(path)
+        file.exists() && file.canWrite()
+    } catch (_: SecurityException) {
+        false
+    } catch (_: IllegalArgumentException) {
+        false
     }
 
     /**
      * Get available storage space
      */
-    fun getAvailableStorageSpace(path: String): Long {
-        return try {
-            val stat = StatFs(path)
-            stat.availableBlocksLong * stat.blockSizeLong
-        } catch (_: SecurityException) {
-            0L
-        } catch (_: IllegalArgumentException) {
-            0L
-        }
+    fun getAvailableStorageSpace(path: String): Long = try {
+        val stat = StatFs(path)
+        stat.availableBlocksLong * stat.blockSizeLong
+    } catch (_: SecurityException) {
+        0L
+    } catch (_: IllegalArgumentException) {
+        0L
     }
 
     /**
      * Check if there's enough space for download
      */
-    fun hasEnoughSpace(path: String, requiredBytes: Long): Boolean {
-        return getAvailableStorageSpace(path) >= requiredBytes
-    }
+    fun hasEnoughSpace(path: String, requiredBytes: Long): Boolean = getAvailableStorageSpace(path) >= requiredBytes
 
     // Removed unused placeholder to satisfy detekt
 }

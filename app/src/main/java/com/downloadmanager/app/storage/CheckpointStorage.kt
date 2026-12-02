@@ -8,10 +8,7 @@ object CheckpointStorage {
     private const val FIELD_SEPARATOR = "|"
     private const val CHECKPOINT_FIELDS = 5
 
-    fun saveCheckpoints(
-        prefs: SharedPreferences,
-        checkpoints: Map<String, DownloadCheckpoint>,
-    ) {
+    fun saveCheckpoints(prefs: SharedPreferences, checkpoints: Map<String, DownloadCheckpoint>) {
         val checkpointsJson = checkpoints.values.joinToString(FIELD_SEPARATOR) { checkpoint ->
             listOf(
                 checkpoint.url,

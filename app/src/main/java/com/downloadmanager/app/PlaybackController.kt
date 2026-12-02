@@ -7,9 +7,7 @@ import com.downloadmanager.app.adapter.FileAdapter
 import com.downloadmanager.app.model.DownloadFile
 import java.io.File
 
-class PlaybackController(
-    private val activity: MainActivity,
-) {
+class PlaybackController(private val activity: MainActivity) {
     companion object {
         private const val PLAYLIST_LAUNCH_DELAY_MS = 500L
         private const val MAX_RETRY_ATTEMPTS = 2
@@ -114,11 +112,7 @@ class PlaybackController(
         return intent
     }
 
-    private fun tryLaunchWithVlcPackages(
-        intent: Intent,
-        uri: Uri,
-        packages: List<String>,
-    ): Boolean {
+    private fun tryLaunchWithVlcPackages(intent: Intent, uri: Uri, packages: List<String>): Boolean {
         for (pkg in packages) {
             if (tryLaunchWithPackage(intent, uri, pkg)) {
                 return true
