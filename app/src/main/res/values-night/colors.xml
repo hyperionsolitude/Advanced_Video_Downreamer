@@ -6,6 +6,5 @@
     <color name="on_background">#FFFFFF</color>
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#B3FFFFFF</color>
-    <color name="text_hint">#80FFFFFF</color>
     <color name="selected_item_bg">#336200EE</color>
 </resources> 

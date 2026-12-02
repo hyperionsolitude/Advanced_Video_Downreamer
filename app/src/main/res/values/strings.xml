@@ -1,31 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Advanced Video Downreamer</string>
-    <string name="fetch_video_list">🔍 Fetch Files</string>
-    <string name="download">📥 Download</string>
-    <string name="stream">🎬 Stream</string>
-    <string name="pause">⏸️ Pause</string>
-    <string name="resume">▶️ Resume</string>
-    <string name="stop">⏹️ Stop</string>
     <string name="select_all">Select All</string>
     <string name="deselect_all">Deselect All</string>
-    <string name="change_storage">Change Storage</string>
-    <string name="enter_video_url">Enter direct file URL or directory</string>
-    <string name="filter_files">Filter files (e.g., mp4,mkv or episode)</string>
-    <string name="audio_only">Audio files only</string>
-    <string name="storage_information">💾 Storage Information</string>
-    <string name="loading_storage_info">Loading storage information...</string>
+    <string name="loading_storage_info">Loading storage information…</string>
     <string name="files_count">Files: %1$d</string>
     <string name="selected_count">Selected: %1$d</string>
     <string name="download_progress">%1$d%%</string>
-    <string name="app_title">📥 Advanced Video Downreamer</string>
-    <string name="icon_download">📥</string>
-    <string name="icon_search">🔍</string>
-    <string name="icon_stream">🎬</string>
-    <string name="icon_pause">⏸️</string>
-    <string name="icon_resume">▶️</string>
-    <string name="icon_stop">⏹️</string>
-    <string name="icon_storage">💾</string>
     <string name="hint_url">Enter direct file URL or directory</string>
     <string name="cd_select_file_checkbox">Select file checkbox</string>
     <string name="label_file_name">File Name</string>
@@ -74,4 +55,25 @@
     <string name="suggestion_check_storage">Check if storage is available and try again.</string>
     <string name="suggestion_retry">Please try again in a moment.</string>
     <string name="suggestion_contact_support">If the problem persists, please contact support.</string>
+
+    <string name="status_local">📁 LOCAL</string>
+    <string name="status_downloading">📎 DOWNLOADING</string>
+    <string name="status_paused">📄 PAUSED</string>
+    <string name="status_network">🌐 NETWORK</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_downloading_text">Downloading</string>
+    <string name="status_paused_text">Paused</string>
+    <string name="status_complete">Complete</string>
+    <string name="status_failed">Failed</string>
+    <string name="file_name_with_status">%1$s - %2$s</string>
+    <plurals name="files_fetched">
+        <item quantity="one">Fetched %1$d file</item>
+        <item quantity="other">Fetched %1$d files</item>
+    </plurals>
+    <string name="storage_info_format">%1$s
+Free: %2$s
+Total: %3$s</string>
+    <string name="select_storage_location">Select Storage Location</string>
+    <string name="total_size_format">Total size: %1$s</string>
+    <string name="total_size_not_enough">Total size: %1$s (Not enough space!)</string>
 </resources> 

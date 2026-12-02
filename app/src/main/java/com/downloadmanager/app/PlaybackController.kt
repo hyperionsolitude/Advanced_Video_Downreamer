@@ -26,7 +26,7 @@ class PlaybackController(private val activity: MainActivity) {
         activity.viewModel.clearSelection()
         val adapter = activity.recyclerViewFiles.adapter as? FileAdapter
         adapter?.clearProgressAndStatus()
-        activity.textViewSelectedCount.text = "Selected: 0"
+        activity.textViewSelectedCount.text = activity.getString(R.string.selected_count, 0)
         activity.updateActionButtons()
         activity.updateSelectedSizeInfo()
     }

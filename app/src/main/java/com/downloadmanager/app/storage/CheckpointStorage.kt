@@ -1,6 +1,7 @@
 package com.downloadmanager.app.storage
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.downloadmanager.app.model.DownloadCheckpoint
 
 object CheckpointStorage {
@@ -18,7 +19,7 @@ object CheckpointStorage {
                 checkpoint.timestamp.toString()
             ).joinToString(FIELD_SEPARATOR)
         }
-        prefs.edit().putString(KEY_CHECKPOINTS, checkpointsJson).apply()
+        prefs.edit { putString(KEY_CHECKPOINTS, checkpointsJson) }
     }
 
     fun restoreCheckpoints(prefs: SharedPreferences): MutableMap<String, DownloadCheckpoint> {

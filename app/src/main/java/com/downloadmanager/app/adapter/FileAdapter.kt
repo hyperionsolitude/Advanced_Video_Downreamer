@@ -1,5 +1,6 @@
 package com.downloadmanager.app.adapter
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,15 +28,15 @@ private fun bindFileTexts(
     downloadStatus: Map<String, FileAdapter.DownloadStatus>,
 ) {
     val status = downloadStatus[file.url] ?: FileAdapter.DownloadStatus.PENDING
-    val statusText = when {
-        file.isCompletelyDownloaded() -> "\uD83D\uDCC1 LOCAL"
-        status == FileAdapter.DownloadStatus.DOWNLOADING ||
-            status == FileAdapter.DownloadStatus.STARTED -> "\uD83D\uDCCE DOWNLOADING"
-        file.isPartiallyDownloaded() && !file.isCompletelyDownloaded() -> "\uD83D\uDCC4 PAUSED"
-        else -> "\uD83C\uDF10 NETWORK"
-    }
-    holder.textViewName.text = "$statusText - ${file.name}"
     val itemContext = holder.itemView.context
+    val statusText = when {
+        file.isCompletelyDownloaded() -> itemContext.getString(R.string.status_local)
+        status == FileAdapter.DownloadStatus.DOWNLOADING ||
+            status == FileAdapter.DownloadStatus.STARTED -> itemContext.getString(R.string.status_downloading)
+        file.isPartiallyDownloaded() && !file.isCompletelyDownloaded() -> itemContext.getString(R.string.status_paused)
+        else -> itemContext.getString(R.string.status_network)
+    }
+    holder.textViewName.text = itemContext.getString(R.string.file_name_with_status, statusText, file.name)
     when {
         file.isCompletelyDownloaded() -> {
             holder.textViewName.setTextColor(
@@ -128,14 +129,14 @@ private fun bindStatus(
         }
         FileAdapter.DownloadStatus.STARTED -> {
             holder.textViewStatus.visibility = View.VISIBLE
-            holder.textViewStatus.text = "Starting..."
+            holder.textViewStatus.text = holder.itemView.context.getString(R.string.status_starting)
             holder.textViewStatus.setTextColor(
                 ContextCompat.getColor(holder.itemView.context, R.color.status_started)
             )
         }
         FileAdapter.DownloadStatus.DOWNLOADING -> {
             holder.textViewStatus.visibility = View.VISIBLE
-            holder.textViewStatus.text = "Downloading"
+            holder.textViewStatus.text = holder.itemView.context.getString(R.string.status_downloading_text)
             holder.textViewStatus.setTextColor(
                 ContextCompat.getColor(holder.itemView.context, R.color.status_started)
             )
@@ -143,13 +144,13 @@ private fun bindStatus(
         FileAdapter.DownloadStatus.PAUSED -> {
             if (file.isCompletelyDownloaded()) {
                 holder.textViewStatus.visibility = View.VISIBLE
-                holder.textViewStatus.text = "Complete"
+                holder.textViewStatus.text = holder.itemView.context.getString(R.string.status_complete)
                 holder.textViewStatus.setTextColor(
                     ContextCompat.getColor(holder.itemView.context, R.color.status_complete)
                 )
             } else {
                 holder.textViewStatus.visibility = View.VISIBLE
-                holder.textViewStatus.text = "Paused"
+                holder.textViewStatus.text = holder.itemView.context.getString(R.string.status_paused_text)
                 holder.textViewStatus.setTextColor(
                     ContextCompat.getColor(holder.itemView.context, R.color.status_paused)
                 )
@@ -157,14 +158,14 @@ private fun bindStatus(
         }
         FileAdapter.DownloadStatus.COMPLETE -> {
             holder.textViewStatus.visibility = View.VISIBLE
-            holder.textViewStatus.text = "Complete"
+            holder.textViewStatus.text = holder.itemView.context.getString(R.string.status_complete)
             holder.textViewStatus.setTextColor(
                 ContextCompat.getColor(holder.itemView.context, R.color.status_complete)
             )
         }
         FileAdapter.DownloadStatus.FAILED -> {
             holder.textViewStatus.visibility = View.VISIBLE
-            holder.textViewStatus.text = "Failed"
+            holder.textViewStatus.text = holder.itemView.context.getString(R.string.status_failed)
             holder.textViewStatus.setTextColor(
                 ContextCompat.getColor(holder.itemView.context, R.color.status_failed)
             )
@@ -251,6 +252,7 @@ class FileAdapter(
         submitList(newFiles)
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     fun clearProgressAndStatus() {
         downloadProgress.clear()
         downloadStatus.clear()

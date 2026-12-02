@@ -3,6 +3,7 @@ package com.downloadmanager.app
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import android.util.Log
 import androidx.core.content.FileProvider
 import com.downloadmanager.app.model.DownloadFile
@@ -59,7 +60,7 @@ class Streamer(
         val localFile = if (localPath != null) File(localPath) else null
 
         if (localFile == null || !localFile.exists() || localFile.length() == 0L) {
-            intent.setDataAndType(Uri.parse(file.url), mimeType)
+            intent.setDataAndType(file.url.toUri(), mimeType)
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             intent.putExtra(Intent.EXTRA_TITLE, file.name)
             show("Local file missing, streaming from network")
@@ -121,7 +122,7 @@ class Streamer(
             playlistIntent.putExtra(Intent.EXTRA_STREAM, playlistUri)
             streamWithPreferredPlayers(playlistIntent)
         } catch (_: Exception) {
-            intent.setDataAndType(Uri.parse(file.url), mimeType)
+            intent.setDataAndType(file.url.toUri(), mimeType)
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             val safeTitle = getUnifiedFileTitle(file)
             intent.putExtra(Intent.EXTRA_TITLE, safeTitle)

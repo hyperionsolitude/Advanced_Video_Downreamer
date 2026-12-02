@@ -1,13 +1,11 @@
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
-    id 'org.jetbrains.kotlin.kapt'
     id 'org.jlleitschuh.gradle.ktlint'
     id 'dev.detekt'
 }
 
 android {
-    namespace 'com.downloadmanager.app'
+    namespace = 'com.downloadmanager.app'
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -15,41 +13,41 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.downloadmanager.app"
-        minSdk 23
-        targetSdk 37
-        versionCode 1
-        versionName "1.0"
+        applicationId = "com.downloadmanager.app"
+        minSdk = 23
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
     }
 
     splits {
         abi {
-            enable true
+            enable = true
             reset()
             include "arm64-v8a", "armeabi-v7a", "x86", "x86_64"
-            universalApk true
+            universalApk = true
         }
     }
 
     buildTypes {
         debug {
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         release {
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     buildFeatures {
-        dataBinding true
+        dataBinding = true
     }
 
     lint {
-        abortOnError false
-        checkReleaseBuilds false
+        abortOnError = true
+        checkReleaseBuilds = true
     }
 
     packaging {
@@ -58,14 +56,14 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 }
 
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-    kotlinOptions {
-        jvmTarget = '17'
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -97,9 +95,9 @@ dependencies {
     implementation 'androidx.core:core-ktx:1.19.1'
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'com.google.android.material:material:1.14.0'
-    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
-    implementation 'org.jsoup:jsoup:1.15.4'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
+    implementation 'org.jsoup:jsoup:1.24.1'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.1'
-    implementation 'androidx.activity:activity-ktx:1.10.1'
+    implementation 'androidx.activity:activity-ktx:1.13.0'
     implementation 'com.google.code.findbugs:jsr305:3.0.2'
 }

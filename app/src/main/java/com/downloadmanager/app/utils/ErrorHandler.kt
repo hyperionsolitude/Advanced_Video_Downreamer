@@ -104,13 +104,7 @@ object ErrorHandler {
     fun isNetworkAvailable(context: Context): Boolean {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val activeNetwork = if (android.os.Build.VERSION.SDK_INT >=
-            android.os.Build.VERSION_CODES.M
-        ) {
-            connectivityManager.activeNetwork
-        } else {
-            null
-        }
+        val activeNetwork = connectivityManager.activeNetwork
         if (activeNetwork == null) return false
         val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork)
         return capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true

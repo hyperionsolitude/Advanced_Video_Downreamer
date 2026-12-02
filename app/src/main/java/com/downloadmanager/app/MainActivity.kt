@@ -3,10 +3,13 @@ package com.downloadmanager.app
 import android.Manifest
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import androidx.core.net.toUri
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -169,7 +172,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         prefs = getSharedPreferences(prefsName, MODE_PRIVATE)
-        sdCardUri = prefs.getString(keySdUri, null)?.let { Uri.parse(it) }
+        sdCardUri = prefs.getString(keySdUri, null)?.let { it.toUri() }
 
         Logger.d("MainActivity", "Memory usage: ${memoryManager.getMemoryUsagePercentage(this)}%")
         Logger.d(
@@ -265,7 +268,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun saveActiveDownloads() {
         val activeDownloadsJson = activeDownloads.joinToString(",")
-        prefs.edit().putString("active_downloads", activeDownloadsJson).apply()
+        prefs.edit { putString("active_downloads", activeDownloadsJson) }
     }
 
     private fun restoreActiveDownloads() {
@@ -484,12 +487,12 @@ class MainActivity : AppCompatActivity() {
     private fun updateUiAfterFetch(files: List<DownloadFile>) {
         Logger.d("MainActivity", "Successfully fetched ${files.size} files")
         viewModel.setFiles(files)
-        textViewFileCount.text = "Files: ${viewModel.currentFiles.value?.size ?: 0}"
-        textViewSelectedCount.text = "Selected: 0"
+        textViewFileCount.text = getString(R.string.files_count, viewModel.currentFiles.value?.size ?: 0)
+        textViewSelectedCount.text = getString(R.string.selected_count, 0)
         progressBar.visibility = View.GONE
         buttonFetch.isEnabled = true
         swipeRefresh.isRefreshing = false
-        showSnackbar("Fetched ${files.size} files")
+        showSnackbar(resources.getQuantityString(R.plurals.files_fetched, files.size, files.size))
     }
 
     // delegated to FileFetcher
@@ -740,7 +743,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun saveStorageDir(dir: File) {
         val prefs = getSharedPreferences(prefsName, MODE_PRIVATE)
-        prefs.edit().putString(keyStoragePath, dir.absolutePath).apply()
+        prefs.edit { putString(keyStoragePath, dir.absolutePath) }
         viewModel.setCurrentStorageDir(dir)
         com.downloadmanager.app.model.DownloadFile.setDownloadDirectory(viewModel.getDownloadDir())
         updateStorageInfo()
@@ -762,8 +765,7 @@ class MainActivity : AppCompatActivity() {
         val totalSpace = dir.totalSpace
         val freeSpaceFormatted = formatFileSize(freeSpace)
         val totalSpaceFormatted = formatFileSize(totalSpace)
-        textViewStorageInfo.text =
-            "${dir.absolutePath}\nFree: $freeSpaceFormatted\nTotal: $totalSpaceFormatted"
+        textViewStorageInfo.text = getString(R.string.storage_info_format, dir.absolutePath, freeSpaceFormatted, totalSpaceFormatted)
     }
 
     internal fun showStorageSelectionDialog() {
@@ -773,7 +775,7 @@ class MainActivity : AppCompatActivity() {
             it.second.absolutePath == viewModel.getDownloadDir().absolutePath
         }
         android.app.AlertDialog.Builder(this)
-            .setTitle("Select Storage Location")
+            .setTitle(getString(R.string.select_storage_location))
             .setSingleChoiceItems(names, current) { dialog, which ->
                 val selectedDir = dirs[which].second
                 saveStorageDir(selectedDir)
@@ -844,11 +846,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun isNetworkAvailable(): Boolean {
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            cm.activeNetwork
-        } else {
-            null
-        }
+        val network = cm.activeNetwork
         val capabilities = if (network != null) cm.getNetworkCapabilities(network) else null
         return capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }
@@ -871,15 +869,16 @@ class MainActivity : AppCompatActivity() {
             Logger.d("MainActivity", "observeViewModel: files count = ${files.size}")
             val adapter = recyclerViewFiles.adapter as? FileAdapter
             adapter?.updateFiles(files)
-            textViewFileCount.text = "Files: ${files.size}"
+            textViewFileCount.text = getString(R.string.files_count, files.size)
             updateSelectedSizeInfo()
         }
         viewModel.selectedFiles.observe(this) { selected ->
-            textViewSelectedCount.text = "Selected: ${selected.size}"
+            textViewSelectedCount.text = getString(R.string.selected_count, selected.size)
             updateActionButtons()
             updateSelectedSizeInfo()
             // Notify adapter to update checkbox states
             val adapter = recyclerViewFiles.adapter as? FileAdapter
+            @SuppressLint("NotifyDataSetChanged")
             adapter?.notifyDataSetChanged()
         }
     }

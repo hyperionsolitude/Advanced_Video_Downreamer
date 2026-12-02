@@ -58,7 +58,7 @@ class SelectionController(private val main: MainActivity) {
         val selected = main.viewModel.selectedFiles.value?.size ?: 0
         main.buttonDownload.isEnabled = selected > 0
         main.buttonStream.isEnabled = selected > 0
-        main.textViewSelectedCount.text = "Selected: $selected"
+        main.textViewSelectedCount.text = main.getString(R.string.selected_count, selected)
 
         // Don't update the adapter here to prevent loops
         // The adapter will update when items are clicked directly
@@ -73,13 +73,12 @@ class SelectionController(private val main: MainActivity) {
                 totalBytes += parseFileSizeToBytes(f.size)
             }
         }
-        val info = "Total size: ${formatFileSize(totalBytes)}"
+        val info = main.getString(R.string.total_size_format, formatFileSize(totalBytes))
         main.textViewSelectedSize.text = info
         val freeSpace = main.viewModel.getDownloadDir().freeSpace
         if (totalBytes > 0 && totalBytes > freeSpace) {
             main.textViewSelectedSize.setTextColor(android.graphics.Color.RED)
-            main.textViewSelectedSize.text =
-                "Total size: ${formatFileSize(totalBytes)} (Not enough space!)"
+            main.textViewSelectedSize.text = main.getString(R.string.total_size_not_enough, formatFileSize(totalBytes))
         } else {
             main.textViewSelectedSize.setTextColor(android.graphics.Color.WHITE)
         }
