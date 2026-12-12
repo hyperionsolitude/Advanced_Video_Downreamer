@@ -1,10 +1,9 @@
 name: CI/CD Pipeline
 
 on:
-  pull_request:
-    branches: [ main, develop ]
-  push:
-    branches: [ main, develop ]
+  schedule:
+    # 03:00 GMT+3 (00:00 UTC) daily
+    - cron: '0 0 * * *'
   workflow_dispatch: # Allow manual triggering
 
 permissions:
